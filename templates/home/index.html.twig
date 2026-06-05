@@ -1,0 +1,379 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}YE | Stadium Status{% endblock %}
+
+{% block body %}
+<style>
+    /* Polices modernes et professionnelles */
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Inter:wght@400;500;600&display=swap');
+
+    :root {
+        --text-primary: #ffffff;
+        --text-secondary: #e0e0e0;
+        
+        /* Palette Graduation */
+        --grad-purple: #7a00ff;
+        --grad-pink: #d63384;
+        --grad-orange: #ff7e5f;
+        --grad-gradient: linear-gradient(135deg, #fff, #ffd1ea);
+    }
+
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', sans-serif;
+        color: var(--text-primary);
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+        
+        /* Le fond majestueux Graduation */
+        background: linear-gradient(150deg, #32004f 0%, #870058 35%, #d62d58 70%, #ff7b54 100%);
+        background-attachment: fixed;
+    }
+
+    /* Texture "Grain" pour rendre le fond moins lisse et plus premium */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.15"/%3E%3C/svg%3E');
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    /* === TYPOGRAPHIE ET UTILITAIRES === */
+    .gradient-text {
+        background: var(--grad-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+        text-shadow: 0 0 30px rgba(255,255,255,0.3);
+    }
+
+    /* Verre dépoli noir pour contraster avec le fond coloré */
+    .glass-panel {
+        background: rgba(10, 10, 15, 0.4);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    /* === HERO SECTION (ÉPURÉE) === */
+    .hero {
+        min-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        position: relative;
+        padding: 0 20px;
+    }
+
+    .hero-label {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.8);
+        margin-bottom: 20px;
+        font-size: 1rem;
+        background: rgba(0,0,0,0.3);
+        padding: 8px 20px;
+        border-radius: 30px;
+        backdrop-filter: blur(10px);
+    }
+
+    .main-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(4rem, 8vw, 8rem);
+        font-weight: 900;
+        line-height: 1;
+        margin: 0 0 20px 0;
+        letter-spacing: -2px;
+        text-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    /* === COMPTE À REBOURS PRO === */
+    .countdown-widget {
+        margin-top: 40px;
+        padding: 20px 40px;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .countdown-widget:hover {
+        border-color: rgba(255, 255, 255, 0.4);
+        background: rgba(20, 20, 25, 0.6);
+        transform: translateY(-5px);
+    }
+
+    .cd-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .cd-timer {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    /* === GALERIE ÉDITORIALE === */
+    .gallery-section {
+        padding: 80px 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .section-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .editorial-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .editorial-img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 16px;
+        filter: grayscale(80%) contrast(1.2);
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .editorial-img:hover {
+        filter: grayscale(0%) contrast(1.1);
+        transform: scale(1.03) translateY(-10px);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        z-index: 2;
+        position: relative;
+    }
+
+    /* === GRILLE DES ALBUMS (CARTES GLASSMORPHISM) === */
+    .eras-section {
+        padding: 80px 20px 120px 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .albums-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+    }
+
+    .album-card {
+        background: rgba(15, 15, 20, 0.4);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: all 0.4s ease;
+        position: relative;
+        text-decoration: none;
+        display: block;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .album-card:hover {
+        background: rgba(25, 25, 30, 0.6);
+        transform: translateY(-10px);
+        border-color: rgba(255, 255, 255, 0.5);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255,255,255,0.1);
+    }
+
+    .album-cover {
+        width: 100%;
+        height: 300px;
+        background-color: #000;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .album-cover::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(to top, rgba(15, 15, 20, 1) 0%, transparent 100%);
+        opacity: 0.9;
+        transition: opacity 0.3s ease;
+    }
+
+    .album-card:hover .album-cover::after {
+        opacity: 0.5;
+    }
+
+    .album-info {
+        padding: 25px;
+        position: relative;
+        z-index: 2;
+        margin-top: -40px;
+    }
+
+    .album-year {
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #ffde00; /* Touche jaune pop */
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .album-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-primary);
+        line-height: 1.1;
+    }
+
+    /* Assignation des images */
+    .bg-dropout { background: url('/collegedropout.jpg') center/cover; }
+    .bg-graduation { background: url('/graduation.jpg') center/cover; }
+    .bg-heartbreak { background: url('/heartless.jpeg') center/cover; }
+    .bg-mbdtf { background: url('/fantasy.jpg') center/cover; }
+    .bg-yeezus { background: url('/Yeezus.png') center/cover; }
+    .bg-bully { background: url('/bully.jpeg') center/cover; }
+
+    @media (max-width: 900px) {
+        .editorial-grid { grid-template-columns: 1fr; }
+        .editorial-img { height: 300px; }
+    }
+</style>
+
+<div class="hero">
+    <div class="hero-label">The Discography Project</div>
+    <h1 class="main-title">STADIUM <span class="gradient-text">STATUS</span></h1>
+    <p style="color: var(--text-secondary); font-size: 1.2rem; max-width: 600px; margin-top: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+        Une exploration structurée de l'évolution musicale et visuelle de la légende de Chicago.
+    </p>
+
+    <!-- Widget de compte à rebours façon Apple Vision Pro -->
+    <div class="glass-panel countdown-widget">
+        <div class="cd-label">GelreDome Arnhem — Vultures Experience</div>
+        <div class="cd-timer" id="pro-timer">--:--:--</div>
+    </div>
+</div>
+
+<div class="gallery-section">
+    <div class="section-header">
+        <h2 class="section-title">Visual <span class="gradient-text">Archives</span></h2>
+        <span style="color: var(--text-secondary); font-size: 0.9rem;">Sélection de la direction artistique</span>
+    </div>
+    
+    <div class="editorial-grid">
+        <img src="/kanye-west2.jpg" alt="Archive 1" class="editorial-img">
+        <img src="/kanye-west4.jpg" alt="Archive 2" class="editorial-img">
+        <img src="/kanye-west3.jpg" alt="Archive 3" class="editorial-img">
+    </div>
+</div>
+
+<div class="eras-section">
+    <div class="section-header">
+        <h2 class="section-title">The <span class="gradient-text">Eras</span></h2>
+        <span style="color: var(--text-secondary); font-size: 0.9rem;">Studio Albums</span>
+    </div>
+
+    <div class="albums-grid">
+        <div class="album-card">
+            <div class="album-cover bg-dropout"></div>
+            <div class="album-info">
+                <span class="album-year">2004</span>
+                <h3 class="album-title">The College Dropout</h3>
+            </div>
+        </div>
+
+        <div class="album-card">
+            <div class="album-cover bg-graduation"></div>
+            <div class="album-info">
+                <span class="album-year">2007</span>
+                <h3 class="album-title">Graduation</h3>
+            </div>
+        </div>
+
+        <div class="album-card">
+            <div class="album-cover bg-heartbreak"></div>
+            <div class="album-info">
+                <span class="album-year">2008</span>
+                <h3 class="album-title">808s & Heartbreak</h3>
+            </div>
+        </div>
+
+        <div class="album-card">
+            <div class="album-cover bg-mbdtf"></div>
+            <div class="album-info">
+                <span class="album-year">2010</span>
+                <h3 class="album-title">My Beautiful Dark Twisted Fantasy</h3>
+            </div>
+        </div>
+
+        <div class="album-card">
+            <div class="album-cover bg-yeezus"></div>
+            <div class="album-info">
+                <span class="album-year">2013</span>
+                <h3 class="album-title">Yeezus</h3>
+            </div>
+        </div>
+
+        <div class="album-card">
+            <div class="album-cover bg-bully"></div>
+            <div class="album-info">
+                <span class="album-year">NEW</span>
+                <h3 class="album-title">Bully</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const concertDate = new Date('June 6, 2026 20:00:00').getTime();
+
+    const updateCountdown = setInterval(() => {
+        const now = new Date().getTime();
+        const distance = concertDate - now;
+
+        if (distance < 0) {
+            clearInterval(updateCountdown);
+            const timerElement = document.getElementById('pro-timer');
+            timerElement.innerText = "LIVE NOW";
+            timerElement.classList.add('gradient-text');
+            return;
+        }
+
+        const hours = Math.floor(distance / (1000 * 60 * 60)).toString().padStart(2, '0');
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+
+        document.getElementById('pro-timer').innerText = `${hours}H ${minutes}M ${seconds}S`;
+    }, 1000);
+</script>
+{% endblock %}

@@ -1,5 +1,5 @@
 # Utilise une image PHP officielle avec Apache
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 # Installation des extensions système et PHP indispensables à Symfony
 RUN apt-get update && apt-get install -y \
